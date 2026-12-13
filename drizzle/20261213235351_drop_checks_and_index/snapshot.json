@@ -1,0 +1,110 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "c671012d-d023-456e-a79b-3b2c5b44f51f",
+  "prevIds": [
+    "f0622e1c-d183-46f5-bc08-1df97ffd1d0c"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "bookings"
+      ],
+      "writes": [
+        "s|ck|public.bookings.bookings_guests_check",
+        "n|ck|public.bookings.bookings_guests_check",
+        "e|ck|public.bookings.bookings_guests_check",
+        "n|con|public.bookings.bookings_guests_check"
+      ],
+      "reads": [
+        "n|tbl|public.bookings",
+        "n|sch|public",
+        "e|col|public.bookings.guests"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "bookings"
+      ],
+      "writes": [
+        "s|ck|public.bookings.bookings_status_check",
+        "n|ck|public.bookings.bookings_status_check",
+        "e|ck|public.bookings.bookings_status_check",
+        "n|con|public.bookings.bookings_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.bookings",
+        "n|sch|public",
+        "e|col|public.bookings.status"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "bookings"
+      ],
+      "writes": [
+        "s|ck|public.bookings.bookings_dates_check",
+        "n|ck|public.bookings.bookings_dates_check",
+        "e|ck|public.bookings.bookings_dates_check",
+        "n|con|public.bookings.bookings_dates_check"
+      ],
+      "reads": [
+        "n|tbl|public.bookings",
+        "n|sch|public",
+        "e|col|public.bookings.check_out",
+        "e|col|public.bookings.check_in"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bookings",
+        "idx_bookings_room_dates"
+      ],
+      "writes": [
+        "s|idx|public.idx_bookings_room_dates",
+        "n|idx|public.idx_bookings_room_dates",
+        "e|idx|public.idx_bookings_room_dates",
+        "n|rel|public.idx_bookings_room_dates"
+      ],
+      "reads": [
+        "e|tbl|public.bookings",
+        "n|sch|public",
+        "e|col|public.bookings.room_id",
+        "e|col|public.bookings.check_in",
+        "e|col|public.bookings.check_out"
+      ],
+      "sharedWrites": []
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"idx_bookings_room_dates\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"bookings\",\"bookings_guests_check\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"bookings\",\"bookings_status_check\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"bookings\",\"bookings_dates_check\"]"
+    }
+  ]
+}
