@@ -1,31 +1,67 @@
+"use client";
+
+import { Suspense, useState } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
+import Paper from "@mui/material/Paper";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import DatePicker, { type DateRange } from "@/components/booking/DatePicker";
 import RoomCard from "@/components/rooms/RoomCard";
 import type { RoomDTO } from "@/types/room";
 
+const SUMMARY_FORMAT = "DD MMM";
+
+function DatePickerFallback() {
+  return (
+    <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ width: "100%" }}>
+      <Skeleton variant="rounded" height={56} sx={{ flex: 1 }} />
+      <Skeleton variant="rounded" height={56} sx={{ flex: 1 }} />
+    </Stack>
+  );
+}
+
 export default function RoomsSection({ rooms }: { rooms: RoomDTO[] }) {
+  const [dates, setDates] = useState<DateRange>({ from: null, to: null });
+  const { from, to } = dates;
+
   return (
     <Box component="section" id="rooms" sx={{ py: { xs: 8, md: 10 }, scrollMarginTop: 64 }}>
       <Container maxWidth="lg">
-        <Typography variant="overline" color="secondary.dark">
-          Our rooms
-        </Typography>
         <Typography variant="h3" component="h2" gutterBottom>
           Find your perfect room
         </Typography>
-        <Typography color="text.secondary" sx={{ mb: 5, maxWidth: 640 }}>
-          Each room sleeps up to two guests and includes breakfast, Wi-Fi and
-          access to the garden.
-        </Typography>
-        <Grid container spacing={3}>
-          {rooms.map((room) => (
-            <Grid key={room.id} size={{ xs: 12, sm: 6, md: 4 }}>
-              <RoomCard room={room} />
+
+        <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, mb: 5 }}>
+          <Suspense fallback={<DatePickerFallback />}>
+            <DatePicker value={dates} onChange={setDates} />
+          </Suspense>
+        </Paper>
+
+        {from && to ? (
+          <>
+            <Typography variant="subtitle1" sx={{ mb: 3 }}>
+              {rooms.length} rooms for {from.format(SUMMARY_FORMAT)} – {to.format(SUMMARY_FORMAT)}
+              {" · "}
+              {to.diff(from, "day")} {to.diff(from, "day") === 1 ? "night" : "nights"}
+            </Typography>
+            <Grid container spacing={3}>
+              {rooms.map((room) => (
+                <Grid key={room.id} size={{ xs: 12, sm: 6, md: 4 }}>
+                  <RoomCard room={room} />
+                </Grid>
+              ))}
             </Grid>
-          ))}
-        </Grid>
+          </>
+        ) : (
+          <Box sx={{ textAlign: "center", py: 6, color: "text.secondary" }}>
+            <EventAvailableIcon sx={{ fontSize: 48, mb: 1, color: "primary.light" }} />
+            <Typography>Select your dates to see our rooms.</Typography>
+          </Box>
+        )}
       </Container>
     </Box>
   );
