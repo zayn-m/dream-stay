@@ -17,6 +17,7 @@ import Typography from "@mui/material/Typography";
 import axios from "axios";
 import dayjs from "dayjs";
 import { ROOMS } from "@/lib/rooms.data";
+import ReviewSection, { type BookingReview } from "./ReviewSection";
 
 export interface ManageDialogProps {
   open: boolean;
@@ -31,6 +32,8 @@ interface BookingDetails {
   guestName: string;
   guestEmail: string;
   status: "confirmed" | "cancelled";
+  review: BookingReview | null;
+  canReview: boolean;
 }
 
 interface ApiErrorResponse {
@@ -69,6 +72,8 @@ export default function ManageDialog({ open, onClose }: ManageDialogProps) {
     guestName: "",
     guestEmail: "",
     status: "confirmed",
+    review: null,
+    canReview: false,
   };
 
   const room = booking ? ROOMS.find((r) => r.id === booking.roomId) : null;
@@ -194,6 +199,20 @@ export default function ManageDialog({ open, onClose }: ManageDialogProps) {
                   </Box>
                 ))}
               </Box>
+              <ReviewSection
+                confirmationCode={booking.confirmationCode}
+                checkOut={booking.checkOut}
+                cancelled={cancelled}
+                review={booking.review}
+                canReview={booking.canReview}
+                onReviewed={(review) =>
+                  setState((prev) =>
+                    prev.status === "found"
+                      ? { status: "found", booking: { ...prev.booking, review, canReview: false } }
+                      : prev,
+                  )
+                }
+              />
             </Stack>
           ) : (
             <Stack spacing={2}>

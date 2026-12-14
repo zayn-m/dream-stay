@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
@@ -9,10 +9,12 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import axios from "axios";
 import DatePicker, { type DateRange } from "@/components/booking/DatePicker";
 import BookingDialog from "@/components/booking/BookingDialog";
 import RoomCard from "@/components/rooms/RoomCard";
 import type { RoomDTO } from "@/types/room";
+import type { RoomRating } from "@/server/reviews/stats";
 
 const SUMMARY_FORMAT = "DD MMM";
 
@@ -28,7 +30,17 @@ function DatePickerFallback() {
 export default function RoomsSection({ rooms }: { rooms: RoomDTO[] }) {
   const [dates, setDates] = useState<DateRange>({ from: null, to: null });
   const [selectedRoom, setSelectedRoom] = useState<RoomDTO | null>(null);
+  const [ratings, setRatings] = useState<Record<number, RoomRating> | null>(null);
   const { from, to } = dates;
+
+  useEffect(() => {
+    axios
+      .get<{ ratings: Record<number, RoomRating> }>("/api/rooms/ratings")
+      .then((res) => setRatings(res.data.ratings))
+      .catch(() => {
+        // nothing in ui to render if fail to load
+      });
+  }, []);
 
   return (
     <Box component="section" id="rooms" sx={{ py: { xs: 8, md: 10 }, scrollMarginTop: 64 }}>
@@ -46,14 +58,16 @@ export default function RoomsSection({ rooms }: { rooms: RoomDTO[] }) {
         {from && to ? (
           <>
             <Typography variant="subtitle1" sx={{ mb: 3 }}>
-              {rooms.length} rooms for {from.format(SUMMARY_FORMAT)} – {to.format(SUMMARY_FORMAT)}
-              {" · "}
-              {to.diff(from, "day")} {to.diff(from, "day") === 1 ? "night" : "nights"}
+              {rooms.length} rooms for {from.format(SUMMARY_FORMAT)} - {to.format(SUMMARY_FORMAT)}
             </Typography>
             <Grid container spacing={3}>
               {rooms.map((room) => (
                 <Grid key={room.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                  <RoomCard room={room} onSelect={setSelectedRoom} />
+                  <RoomCard
+                    room={room}
+                    rating={ratings ? (ratings[room.id] ?? null) : undefined}
+                    onSelect={setSelectedRoom}
+                  />
                 </Grid>
               ))}
             </Grid>

@@ -13,11 +13,14 @@ import Box from "@mui/material/Box";
 import PeopleIcon from "@mui/icons-material/People";
 import SquareFootIcon from "@mui/icons-material/SquareFoot";
 import KingBedIcon from "@mui/icons-material/KingBed";
+import StarRoundedIcon from "@mui/icons-material/StarRounded";
 import type { RoomDTO } from "@/types/room";
+import type { RoomRating } from "@/server/reviews/stats";
 import { AMENITIES } from "./amenities";
 
 export interface RoomCardProps {
   room: RoomDTO;
+  rating?: RoomRating | null;
   available?: boolean;
   selected?: boolean;
   actionLabel?: string;
@@ -26,6 +29,7 @@ export interface RoomCardProps {
 
 export default function RoomCard({
   room,
+  rating,
   available,
   selected = false,
   actionLabel = "Book this room",
@@ -77,9 +81,16 @@ export default function RoomCard({
       </Box>
 
       <CardContent sx={{ flexGrow: 1 }}>
-        <Typography variant="h5" component="h3" gutterBottom>
-          {room.name}
-        </Typography>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "baseline", justifyContent: "space-between", mb: 1 }}
+        >
+          <Typography variant="h5" component="h3">
+            {room.name}
+          </Typography>
+          {rating !== undefined && <RatingBadge rating={rating} />}
+        </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {room.description}
         </Typography>
@@ -122,5 +133,38 @@ export default function RoomCard({
         </Button>
       </CardActions>
     </Card>
+  );
+}
+
+function RatingBadge({ rating }: { rating: RoomRating | null }) {
+  const label = rating
+    ? `Rated ${rating.average} out of 5 from ${rating.count} ${rating.count === 1 ? "review" : "reviews"}`
+    : "No reviews yet";
+
+  return (
+    <Tooltip title={label}>
+      <Stack
+        direction="row"
+        spacing={0.25}
+        sx={{ alignItems: "center", flexShrink: 0 }}
+        aria-label={label}
+      >
+        <StarRoundedIcon fontSize="small" sx={{ color: rating ? "gold" : "action.disabled" }} />
+        {rating ? (
+          <>
+            <Typography variant="body2" sx={{ fontWeight: 700 }}>
+              {rating.average.toFixed(1)}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ({rating.count})
+            </Typography>
+          </>
+        ) : (
+          <Typography variant="body2" color="text.secondary">
+            New
+          </Typography>
+        )}
+      </Stack>
+    </Tooltip>
   );
 }
