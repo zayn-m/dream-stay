@@ -55,3 +55,7 @@ export const confirmationCodeSchema = z
   .trim()
   .toUpperCase()
   .regex(/^DS-[A-Z0-9]{6}$/, { error: "Codes look like DS-7K3QX9" });
+
+export const updateBookingSchema = z.object({
+  status: z.literal("cancelled", { error: 'Only { "status": "cancelled" } is supported' }),
+});

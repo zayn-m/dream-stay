@@ -44,12 +44,21 @@ type LookupState =
   | { status: "found"; booking: BookingDetails }
   | { status: "error"; message: string };
 
+type CancelState =
+  | { status: "idle" }
+  | { status: "confirming" }
+  | { status: "cancelling" }
+  | { status: "done" }
+  | { status: "error"; message: string };
+
 const DISPLAY_DATE_FORMAT = "ddd, DD MMM YYYY";
 
 export default function ManageDialog({ open, onClose }: ManageDialogProps) {
   const [confirmationCode, setConfirmationCode] = useState("");
   const [state, setState] = useState<LookupState>({ status: "idle" });
+  const [cancelState, setCancelState] = useState<CancelState>({ status: "idle" });
   const submitting = state.status === "loading";
+  const cancelling = cancelState.status === "cancelling";
 
   const booking = state.status === "found" ? state.booking : {
     confirmationCode: "",
@@ -79,12 +88,38 @@ export default function ManageDialog({ open, onClose }: ManageDialogProps) {
   const reset = () => {
     setConfirmationCode("");
     setState({ status: "idle" });
+    setCancelState({ status: "idle" });
   };
 
   const handleClose = () => {
-    if (submitting) return;
+    if (submitting || cancelling) return;
     reset();
     onClose();
+  };
+
+  const handleCancelBooking = async () => {
+    if (state.status !== "found") return;
+    setCancelState({ status: "cancelling" });
+
+    try {
+      const res = await axios.patch<BookingDetails>(
+        "/api/bookings",
+        { status: "cancelled" },
+        { params: { code: state.booking.confirmationCode } },
+      );
+      // show the updated booking details 
+      setState({ status: "found", booking: res.data });
+      setCancelState({ status: "done" });
+    } catch (err) {
+      if (axios.isAxiosError<ApiErrorResponse>(err) && err.response) {
+        setCancelState({
+          status: "error",
+          message: err.response.data?.message ?? "Something went wrong",
+        });
+      } else {
+        setCancelState({ status: "error", message: "Please try again." });
+      }
+    }
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -123,6 +158,12 @@ export default function ManageDialog({ open, onClose }: ManageDialogProps) {
 
           {state.status === "found" ? (
             <Stack spacing={2}>
+              {cancelState.status === "done" && (
+                <Alert severity="success">Your booking has been cancelled.</Alert>
+              )}
+              {cancelState.status === "error" && (
+                <Alert severity="error">{cancelState.message}</Alert>
+              )}
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <Typography variant="h6" component="p">
                   {booking.confirmationCode}
@@ -173,8 +214,37 @@ export default function ManageDialog({ open, onClose }: ManageDialogProps) {
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          {state.status === "found" ? (
+          {state.status === "found" &&
+          (cancelState.status === "confirming" || cancelState.status === "cancelling") ? (
             <>
+              <Typography variant="body2" sx={{ mr: "auto" }}>
+                Cancel this booking? This cannot be undone.
+              </Typography>
+              <Button onClick={() => setCancelState({ status: "idle" })} disabled={cancelling}>
+                Keep booking
+              </Button>
+              <Button
+                variant="contained"
+                color="error"
+                onClick={handleCancelBooking}
+                disabled={cancelling}
+                startIcon={cancelling ? <CircularProgress size={16} color="inherit" /> : undefined}
+              >
+                {cancelling ? "Cancelling…" : "Yes, cancel"}
+              </Button>
+            </>
+          ) : state.status === "found" ? (
+            <>
+              {!cancelled && (
+                <Button
+                  color="error"
+                  variant="outlined"
+                  onClick={() => setCancelState({ status: "confirming" })}
+                  sx={{ mr: "auto" }}
+                >
+                  Cancel booking
+                </Button>
+              )}
               <Button onClick={reset}>Look up another</Button>
               <Button variant="contained" onClick={handleClose}>
                 Done
