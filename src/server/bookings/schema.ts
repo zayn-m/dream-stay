@@ -49,3 +49,9 @@ export const createBookingSchema = z
   });
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;
 export type BookingFieldErrors = Partial<Record<keyof CreateBookingInput, string[]>>;
+
+export const confirmationCodeSchema = z
+  .string({ error: "Confirmation code is required" })
+  .trim()
+  .toUpperCase()
+  .regex(/^DS-[A-Z0-9]{6}$/, { error: "Codes look like DS-7K3QX9" });

@@ -3,6 +3,7 @@
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import theme from "@/theme/theme";
+import { ManageDialogProvider } from "@/context/ManageDialogContext";
 
 export default function AppProviders({
   children,
@@ -12,7 +13,7 @@ export default function AppProviders({
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      {children}
+      <ManageDialogProvider>{children}</ManageDialogProvider>
     </ThemeProvider>
   );
 }

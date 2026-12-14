@@ -8,6 +8,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import HotelIcon from "@mui/icons-material/Hotel";
+import { useManageDialog } from "@/context/ManageDialogContext";
 
 const NAV_LINKS = [
   { label: "Rooms", href: "/#rooms" },
@@ -15,6 +16,8 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
+  const { openManageDialog } = useManageDialog();
+
   return (
     <AppBar
       position="sticky"
@@ -48,7 +51,7 @@ export default function Navbar() {
                 {link.label}
               </Button>
             ))}
-            <Button component={Link} href="/manage" variant="contained">
+            <Button variant="contained" onClick={openManageDialog}>
               Manage booking
             </Button>
           </Box>
