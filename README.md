@@ -20,7 +20,10 @@ Set `DATABASE_URL` in `.env` to your database, e.g. `postgres://USER:PASSWORD@lo
 
 ```bash
 pnpm db:migrate
+pnpm db:seed
 ```
+
+Try `DS-SEED07` to leave a review, `DS-SEED10` to cancel.
 
 ## Run
 
