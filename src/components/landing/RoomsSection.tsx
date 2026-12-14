@@ -10,6 +10,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import DatePicker, { type DateRange } from "@/components/booking/DatePicker";
+import BookingDialog from "@/components/booking/BookingDialog";
 import RoomCard from "@/components/rooms/RoomCard";
 import type { RoomDTO } from "@/types/room";
 
@@ -26,6 +27,7 @@ function DatePickerFallback() {
 
 export default function RoomsSection({ rooms }: { rooms: RoomDTO[] }) {
   const [dates, setDates] = useState<DateRange>({ from: null, to: null });
+  const [selectedRoom, setSelectedRoom] = useState<RoomDTO | null>(null);
   const { from, to } = dates;
 
   return (
@@ -51,7 +53,7 @@ export default function RoomsSection({ rooms }: { rooms: RoomDTO[] }) {
             <Grid container spacing={3}>
               {rooms.map((room) => (
                 <Grid key={room.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                  <RoomCard room={room} />
+                  <RoomCard room={room} onSelect={setSelectedRoom} />
                 </Grid>
               ))}
             </Grid>
@@ -63,6 +65,15 @@ export default function RoomsSection({ rooms }: { rooms: RoomDTO[] }) {
           </Box>
         )}
       </Container>
+
+      <BookingDialog
+        key={selectedRoom?.id ?? "closed"}
+        open={selectedRoom !== null}
+        room={selectedRoom}
+        checkIn={from}
+        checkOut={to}
+        onClose={() => setSelectedRoom(null)}
+      />
     </Box>
   );
 }
